@@ -87,7 +87,8 @@ jobs:
 
               pushd build
                 cmake .. ${{ matrix.toolchain.cmake_flag }} --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../install/${package}
-                make && make install
+                cmake --build . --config ${preset}
+                cmake --install . --config ${preset}
               popd
             popd
           popd
