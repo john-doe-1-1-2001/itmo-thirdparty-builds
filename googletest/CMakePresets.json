@@ -7,29 +7,30 @@
     },
     "configurePresets": [
         {
-            "name": "GoogleTest-Base",
+            "name": "googletest-Base",
+            "hidden": true,
             "cacheVariables": {
                 "BUILD_SHARED_LIBS": "OFF",
                 "BUILD_GMOCK": "OFF"
             }
         },
         {
-            "name": "GoogleTest-Release",
-            "inherits": "GoogleTest-Base",
+            "name": "googletest-Release",
+            "inherits": "googletest-Base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
-            "name": "GoogleTest-Debug",
-            "inherits": "GoogleTest-Base",
+            "name": "googletest-Debug",
+            "inherits": "googletest-Base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
             }
         },
         {
-            "name": "GoogleTest-Sanitized",
-            "inherits": "GoogleTest-Base",
+            "name": "googletest-Sanitized",
+            "inherits": "googletest-Base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "BUILD_WITH_SANITIZERS": "ON"

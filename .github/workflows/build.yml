@@ -5,37 +5,60 @@ on:
 
 jobs:
   linux:
-    name: Linux builds with ${{ matrix.toolchain.name }} ${{ matrix.toolchain.version }}
+    name: Linux build ${{ matrix.package.name }}-${{ matrix.package.version }} with ${{ matrix.toolchain.name }} ${{ matrix.toolchain.version }} (${{ matrix.buildtype }} build configuration)
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: true
       matrix:
         toolchain:
-          - { name: "LLVM/Clang", compiler: llvm, version: 22, cc: clang, cxx: clang++ }
-          - { name: "GNU GCC",    compiler: gcc,  version: 14, cc: gcc,   cxx: g++ }
+          - { name: "LLVM/Clang", compiler: llvm, version: 20 }
+          - { name: "GNU GCC",    compiler: gcc,  version: 14 }
+
+        package:
+          - { name: zlib,       version: 1.4    }
+          - { name: googletest, version: 1.18.0 }
+
+        buildtype:
+          - Release
+          - Debug
+          - Sanitized
 
     steps:
-      - name: Download scripts and patches
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-      - name: Install C/C++
-        uses: aminya/setup-cpp@v1
+      - uses: aminya/setup-cpp@v1
         with:
           compiler: ${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}
 
-      - name: Build packages
+      - name: Build ${{ matrix.package.name }} v${{ matrix.package.version }}
         run: |
-            export THIRD_PARTY_C_COMPILER=${{ matrix.toolchain.cc }}-${{ matrix.toolchain.version }}
-            export THIRD_PARTY_CXX_COMPILER=${{ matrix.toolchain.cxx }}-${{ matrix.toolchain.version }}
-            export THIRD_PARTY_SUFFIX_NAME=${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}
-            ./BuildAllPackages.sh
+          package=${{ matrix.package.name }}
+          pushd ${package}
+            REPOSITORY=$(cat REPOSITORY)
+            VERSION=${{ matrix.package.version }}
 
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
+            git clone --branch v${VERSION} --depth 1 ${REPOSITORY} sources
+
+            cp -v {PATCH,CMakePresets.json} ./sources/
+
+            pushd sources
+              git apply PATCH
+              preset=${{ matrix.buildtype }}
+
+              mkdir -v build
+
+              pushd build
+                cmake .. --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../${package}
+                make && make install
+              popd
+            popd
+          popd
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: linux-packages-${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}
-          path: '*.zip'
+          name: linux.${{ matrix.package.name }}-${{ matrix.package.version }}.${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}.${{ matrix.buildtype }}
+          path: ${{ matrix.package.name }}/${{ matrix.package.name }}/
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 9
           retention-days: 14
