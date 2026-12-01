@@ -87,6 +87,13 @@ jobs:
 
               pushd build
                 cmake .. ${{ matrix.toolchain.cmake_flag }} --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../install/${package}
+
+                # Set Debug config, because Sanitized is created locally for non-related to package sources.
+                if [ "${preset}" == "Sanitized" ]
+                then
+                  preset="Debug"
+                fi
+
                 cmake --build . --config ${preset}
                 cmake --install . --config ${preset}
               popd
