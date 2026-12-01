@@ -1,0 +1,41 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 10,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "libdeflate-Base",
+            "hidden": true,
+            "cacheVariables": {
+                "BUILD_SHARED_LIBS": "OFF",
+                "LIBDEFLATE_BUILD_SHARED_LIB": "OFF",
+                "LIBDEFLATE_BUILD_GZIP": "OFF"
+            }
+        },
+        {
+            "name": "libdeflate-Release",
+            "inherits": "libdeflate-Base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "libdeflate-Debug",
+            "inherits": "libdeflate-Base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "libdeflate-Sanitized",
+            "inherits": "libdeflate-Base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_WITH_SANITIZERS": "ON"
+            }
+        }
+    ]
+}

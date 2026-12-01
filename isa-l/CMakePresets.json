@@ -1,0 +1,34 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 10,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "isa-l-Base",
+            "hidden": true,
+            "cacheVariables": {
+                "BUILD_SHARED_LIBS": "OFF",
+                "ISAL_BUILD_TESTS": "OFF",
+                "ISAL_BUILD_PERF_TESTS": "OFF",
+                "ISAL_BUILD_ISAL_SHIM": "OFF"
+            }
+        },
+        {
+            "name": "isa-l-Release",
+            "inherits": "isa-l-Base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "isa-l-Debug",
+            "inherits": "isa-l-Base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        }
+    ]
+}

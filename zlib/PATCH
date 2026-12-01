@@ -63,7 +63,6 @@ index 2ccbab9..adb393e 100644
 +    endif()
 +
 +    if(frontend_kind STREQUAL "MSVC")
-+        # Работает также для clang-cl.
 +        set_property(
 +            TARGET "${target}"
 +            PROPERTY MSVC_RUNTIME_LIBRARY

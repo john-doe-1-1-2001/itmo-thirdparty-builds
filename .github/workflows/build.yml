@@ -6,7 +6,7 @@ on:
 jobs:
   linux:
     name: Linux build ${{ matrix.package.name }}-${{ matrix.package.version }} with ${{ matrix.toolchain.name }} ${{ matrix.toolchain.version }} (${{ matrix.buildtype }} build configuration)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: true
@@ -18,11 +18,18 @@ jobs:
         package:
           - { name: zlib,       version: 1.4    }
           - { name: googletest, version: 1.18.0 }
+          - { name: libdeflate, version: 1.26   }
+          - { name: isa-l,      version: 2.32.1 }
 
         buildtype:
           - Release
           - Debug
           - Sanitized
+
+        exclude:
+          # Can't build Sanitized build configuration for ISA-L yet.
+          - package: { name: isa-l, version: 2.32.1 }
+          - buildtype: Sanitized
 
     steps:
       - uses: actions/checkout@v7
@@ -30,6 +37,8 @@ jobs:
       - uses: aminya/setup-cpp@v1
         with:
           compiler: ${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}
+
+      - uses: step-security/setup-nasm@v1
 
       - name: Build ${{ matrix.package.name }} v${{ matrix.package.version }}
         run: |
@@ -43,13 +52,13 @@ jobs:
             cp -v {PATCH,CMakePresets.json} ./sources/
 
             pushd sources
-              git apply PATCH
+              git apply --allow-empty PATCH
               preset=${{ matrix.buildtype }}
 
               mkdir -v build
 
               pushd build
-                cmake .. --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../${package}
+                cmake .. --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../install/${package}
                 make && make install
               popd
             popd
@@ -58,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: linux.${{ matrix.package.name }}-${{ matrix.package.version }}.${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}.${{ matrix.buildtype }}
-          path: ${{ matrix.package.name }}/${{ matrix.package.name }}/
+          path: ${{ matrix.package.name }}/install/
           if-no-files-found: error
           compression-level: 9
           retention-days: 14
