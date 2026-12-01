@@ -16,7 +16,9 @@ jobs:
           - { name: "Linux",   runner_name: "ubuntu",  runner_version: 24.04 }
 
         toolchain:
-          - { name: "LLVM/Clang", compiler: llvm, version: 20 }
+          - { name: "LLVM/Clang",              compiler: llvm, version: 20,   cmake_flag: "-G Ninja" }
+          - { name: "GNU GCC",                 compiler: gcc,  version: 14,   cmake_flag: ""         }
+          - { name: "Microsoft Visual Studio", compiler: msvc, version: 2022, cmake_flag: ""         }
 
         package:
           - { name: zlib,       version: 1.4    }
@@ -34,14 +36,13 @@ jobs:
           - package: { name: isa-l, version: 2.32.1 }
             buildtype: Sanitized
 
-        include:
-          # Include Microsoft Visual Studio only for Windows.
-          - system: { name: "Windows", runner_name: "windows", runner_version: 2022  }
-            toolchain: { name: "Microsoft Visual Studio", compiler: msvc, version: 2022 }
+          # Microsoft Visual Studio only for Windows.
+          - toolchain: { name: "Microsoft Visual Studio", compiler: msvc, version: 2022 }
+            system: { name: "Linux", runner_name: "ubuntu", runner_version: 24.04 }
 
-          # Include GNU GCC only for Linux.
-          - system: { name: "Linux", runner_name: "ubuntu", runner_version: 24.04 }
-            toolchain: { name: "GNU GCC", compiler: gcc, version: 14 }
+          # GNU GCC only for Linux.
+          - toolchain: { name: "GNU GCC", compiler: gcc, version: 14 }
+            system: { name: "Windows", runner_name: "windows", runner_version: 2022 }
 
     steps:
       - uses: actions/checkout@v7
@@ -52,12 +53,15 @@ jobs:
         with:
           compiler: ${{ matrix.toolchain.compiler }}
           vcvarsall: true
+          cmake: true
 
       - name: Install ${{ matrix.toolchain.name }} ${{ matrix.toolchain.version }}
         uses: aminya/setup-cpp@v1
         if: ${{ matrix.toolchain.compiler != 'msvc' }}
         with:
           compiler: ${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}
+          cmake: true
+          ninja: true
 
       - name: Build NASM (only ISA-L)
         uses: step-security/setup-nasm@v1
@@ -82,7 +86,7 @@ jobs:
               mkdir -v build
 
               pushd build
-                cmake .. --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../install/${package}
+                cmake .. ${{ matrix.toolchain.cmake_flag }} --preset ${package}-${preset} -D CMAKE_INSTALL_PREFIX=../../install/${package}
                 make && make install
               popd
             popd
