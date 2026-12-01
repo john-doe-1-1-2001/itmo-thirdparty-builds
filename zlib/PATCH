@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 2ccbab9..adb393e 100644
+index 2ccbab9..c1af68c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -7,6 +7,150 @@ project(
+@@ -7,6 +7,149 @@ project(
      HOMEPAGE_URL "https://zlib.net/"
      DESCRIPTION "a general-purpose lossless data-compression library")
  
@@ -152,7 +152,7 @@ index 2ccbab9..adb393e 100644
  # ============================================================================
  # CPack
  # ============================================================================
-@@ -335,6 +479,9 @@ if(ZLIB_BUILD_STATIC)
+@@ -335,6 +478,9 @@ if(ZLIB_BUILD_STATIC)
          PROPERTIES
              EXPORT_NAME ZLIBSTATIC
              PUBLIC_HEADER "${ZLIB_PUBLIC_HDRS}")

@@ -29,7 +29,7 @@ jobs:
         exclude:
           # Can't build Sanitized build configuration for ISA-L yet.
           - package: { name: isa-l, version: 2.32.1 }
-          - buildtype: Sanitized
+            buildtype: Sanitized
 
     steps:
       - uses: actions/checkout@v7
