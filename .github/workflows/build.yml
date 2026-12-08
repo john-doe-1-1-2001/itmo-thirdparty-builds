@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     name: ${{ matrix.system.name }} build ${{ matrix.package.name }}-${{ matrix.package.version }} with ${{ matrix.toolchain.name }} ${{ matrix.toolchain.version }} (${{ matrix.buildtype }} build configuration)
-    runs-on: ${{ matrix.system.runner_name }}-${{ matrix.system.runner_version }}
+    runs-on: ${{ matrix.system.runner }}
 
     strategy:
       fail-fast: true
@@ -18,9 +18,9 @@ jobs:
           - { name: "Linux distribution/Ubuntu",       runner: ubuntu-24.04,        release: linux          }
 
         toolchain:
-          # - { name: "LLVM/Clang", compiler: llvm, version: 20, cmake_flag: "-G Ninja" } # Self-hosted runners.
+          - { name: "LLVM/Clang", compiler: llvm, version: 20, cmake_flag: "-G Ninja" } # Self-hosted runners.
           - { name: "LLVM/Clang", compiler: llvm, version: 22, cmake_flag: "-G Ninja" } # Latest usable version.
-          # - { name: "GNU GCC",    compiler: gcc,  version: 14, cmake_flag: ""         } # Self-hosted runners.
+          - { name: "GNU GCC",    compiler: gcc,  version: 14, cmake_flag: ""         } # Self-hosted runners.
           - { name: "GNU GCC",    compiler: gcc,  version: 15, cmake_flag: ""         } # Latest usable version.
           - { name: "MSVC",       compiler: msvc, version: 17, cmake_flag: ""         } # Visual Studio 2022, 'version' field is only for naming.
           - { name: "MSVC",       compiler: msvc, version: 18, cmake_flag: ""         } # Visual Studio 2026, 'version' field is only for naming.
