@@ -10,15 +10,20 @@ jobs:
 
     strategy:
       fail-fast: true
+
       matrix:
         system:
-          - { name: "Windows", runner_name: "windows", runner_version: 2022  }
-          - { name: "Linux",   runner_name: "ubuntu",  runner_version: 24.04 }
+          - { name: "Windows with Visual Studio 2022", runner: windows-2022,        release: windows-vs2022 }
+          - { name: "Windows with Visual Studio 2026", runner: windows-2025-vs2026, release: windows-vs2026 }
+          - { name: "Linux distribution/Ubuntu",       runner: ubuntu-24.04,        release: linux          }
 
         toolchain:
-          - { name: "LLVM/Clang",              compiler: llvm, version: 20,   cmake_flag: "-G Ninja" }
-          - { name: "GNU GCC",                 compiler: gcc,  version: 14,   cmake_flag: ""         }
-          - { name: "Microsoft Visual Studio", compiler: msvc, version: 2022, cmake_flag: ""         }
+          - { name: "LLVM/Clang", compiler: llvm, version: 20, cmake_flag: "-G Ninja" } # Self-hosted runners
+          - { name: "LLVM/Clang", compiler: llvm, version: 22, cmake_flag: "-G Ninja" } # Latest usable version
+          - { name: "GNU GCC",    compiler: gcc,  version: 14, cmake_flag: ""         } # Self-hosted runners
+          - { name: "GNU GCC",    compiler: gcc,  version: 15, cmake_flag: ""         } # Latest usable version
+          - { name: "MSVC",       compiler: msvc, version: 17, cmake_flag: ""         } # Visual Studio 2022, 'version' field is only for naming
+          - { name: "MSVC",       compiler: msvc, version: 18, cmake_flag: ""         } # Visual Studio 2026, 'version' field is only for naming
 
         package:
           - { name: zlib,       version: 1.4    }
@@ -37,15 +42,24 @@ jobs:
             buildtype: Sanitized
 
           # Microsoft Visual Studio only for Windows.
-          - toolchain: { name: "Microsoft Visual Studio", compiler: msvc, version: 2022 }
-            system: { name: "Linux", runner_name: "ubuntu", runner_version: 24.04 }
+          - toolchain: { name: "MSVC", compiler: msvc, version: 17, cmake_flag: "" }
+            system: { name: "Linux distribution/Ubuntu", runner: ubuntu-24.04, release: linux }
+          - toolchain: { name: "MSVC", compiler: msvc, version: 18, cmake_flag: "" }
+            system: { name: "Linux distribution/Ubuntu", runner: ubuntu-24.04, release: linux }
 
           # GNU GCC only for Linux.
-          - toolchain: { name: "GNU GCC", compiler: gcc, version: 14 }
-            system: { name: "Windows", runner_name: "windows", runner_version: 2022 }
+          - toolchain: { name: "GNU GCC", compiler: gcc, version: 14, cmake_flag: "" }
+            system: { name: "Windows with Visual Studio 2022", runner: windows-2022, release: windows-vs2022 }
+          - toolchain: { name: "GNU GCC", compiler: gcc, version: 15, cmake_flag: "" }
+            system: { name: "Windows with Visual Studio 2022", runner: windows-2022, release: windows-vs2022 }
+          - toolchain: { name: "GNU GCC", compiler: gcc, version: 14, cmake_flag: "" }
+            system: { name: "Windows with Visual Studio 2026", runner: windows-2025-vs2026, release: windows-vs2026 }
+          - toolchain: { name: "GNU GCC", compiler: gcc, version: 15, cmake_flag: "" }
+            system: { name: "Windows with Visual Studio 2026", runner: windows-2025-vs2026, release: windows-vs2026 }
 
     steps:
-      - uses: actions/checkout@v7
+      - name: Download sources
+        uses: actions/checkout@v7
 
       - name: Setup MSVC (only Windows/Microsoft Visual Studio)
         uses: aminya/setup-cpp@v1
@@ -100,9 +114,10 @@ jobs:
             popd
           popd
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload ${{ matrix.package.name }} v${{ matrix.package.version }}
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.system.runner_name }}.${{ matrix.package.name }}-${{ matrix.package.version }}.${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}.${{ matrix.buildtype }}
+          name: ${{ matrix.system.release }}.${{ matrix.package.name }}-${{ matrix.package.version }}.${{ matrix.toolchain.compiler }}-${{ matrix.toolchain.version }}.${{ matrix.buildtype }}
           path: ${{ matrix.package.name }}/install/
           if-no-files-found: error
           compression-level: 9
