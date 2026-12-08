@@ -41,6 +41,13 @@ jobs:
           - package: { name: isa-l, version: 2.32.1 }
             buildtype: Sanitized
 
+          # Don't duplicate MSVC build, because MSVC's version is bound with Windows variant runner.
+          # VS2026 is MSVC 18, VS2022 is MSVC 17.
+          - system: { name: "Windows with Visual Studio 2022", runner: windows-2022, release: windows-vs2022 }
+            toolchain: { name: "MSVC", compiler: msvc, version: 18, cmake_flag: "" }
+          - system: { name: "Windows with Visual Studio 2026", runner: windows-2025-vs2026, release: windows-vs2026 }
+            toolchain: { name: "MSVC", compiler: msvc, version: 17, cmake_flag: "" }
+
           # Microsoft Visual Studio only for Windows.
           - toolchain: { name: "MSVC", compiler: msvc, version: 17, cmake_flag: "" }
             system: { name: "Linux distribution/Ubuntu", runner: ubuntu-24.04, release: linux }
