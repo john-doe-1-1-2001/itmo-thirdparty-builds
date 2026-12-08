@@ -18,16 +18,16 @@ jobs:
           - { name: "Linux distribution/Ubuntu",       runner: ubuntu-24.04,        release: linux          }
 
         toolchain:
-          - { name: "LLVM/Clang", compiler: llvm, version: 20, cmake_flag: "-G Ninja" } # Self-hosted runners
-          - { name: "LLVM/Clang", compiler: llvm, version: 22, cmake_flag: "-G Ninja" } # Latest usable version
-          - { name: "GNU GCC",    compiler: gcc,  version: 14, cmake_flag: ""         } # Self-hosted runners
-          - { name: "GNU GCC",    compiler: gcc,  version: 15, cmake_flag: ""         } # Latest usable version
-          - { name: "MSVC",       compiler: msvc, version: 17, cmake_flag: ""         } # Visual Studio 2022, 'version' field is only for naming
-          - { name: "MSVC",       compiler: msvc, version: 18, cmake_flag: ""         } # Visual Studio 2026, 'version' field is only for naming
+          # - { name: "LLVM/Clang", compiler: llvm, version: 20, cmake_flag: "-G Ninja" } # Self-hosted runners.
+          - { name: "LLVM/Clang", compiler: llvm, version: 22, cmake_flag: "-G Ninja" } # Latest usable version.
+          # - { name: "GNU GCC",    compiler: gcc,  version: 14, cmake_flag: ""         } # Self-hosted runners.
+          - { name: "GNU GCC",    compiler: gcc,  version: 15, cmake_flag: ""         } # Latest usable version.
+          - { name: "MSVC",       compiler: msvc, version: 17, cmake_flag: ""         } # Visual Studio 2022, 'version' field is only for naming.
+          - { name: "MSVC",       compiler: msvc, version: 18, cmake_flag: ""         } # Visual Studio 2026, 'version' field is only for naming.
 
         package:
           - { name: zlib,       version: 1.4    }
-          - { name: googletest, version: 1.18.0 }
+          # - { name: googletest, version: 1.18.0 } # No need for this course.
           - { name: libdeflate, version: 1.26   }
           - { name: isa-l,      version: 2.32.1 }
 
